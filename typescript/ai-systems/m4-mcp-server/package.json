@@ -1,0 +1,11 @@
+{
+  "name": "m4-mcp-server",
+  "version": "1.0.0",
+  "description": "Module 4: Building a Secure MCP (Model Context Protocol) Server",
+  "scripts": {
+    "lab": "deno run --allow-read --allow-write --allow-env lab.ts",
+    "test": "deno test --allow-read --allow-write --allow-run --allow-env tests/test.ts",
+    "test:verbose": "deno test --allow-read --allow-write --allow-run --allow-env --reporter=dot tests/test.ts",
+    "test:lesson": "deno test --allow-read --allow-write --allow-run --allow-env --filter='/lesson/' tests/test.ts"
+  }
+}

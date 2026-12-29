@@ -11,6 +11,8 @@ import { execSync } from "child_process";
 const tracks = [
   { name: "TypeScript Fast Track", cmd: "node run-all-typescript.mjs" },
   { name: "Full-Stack Interview 40", cmd: "node run-all-fullstack.mjs" },
+  { name: "AI Systems (Python)", cmd: "node run-all-ai-systems.mjs" },
+  { name: "AI Systems (TypeScript)", cmd: "node run-all-typescript-ai-systems.mjs" },
 ];
 
 console.log("\n========================================================");

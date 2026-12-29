@@ -1,0 +1,17 @@
+{
+  "name": "ai-systems-m2-rag-pipeline",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lab": "deno run -A lab.ts",
+    "test": "deno test -A --node-modules-dir=auto tests/*.test.ts",
+    "test:lesson": "deno test -A --node-modules-dir=auto tests/chunking.test.ts tests/search.test.ts tests/reranker.test.ts",
+    "test:chunking": "deno test -A --node-modules-dir=auto tests/chunking.test.ts",
+    "test:search": "deno test -A --node-modules-dir=auto tests/search.test.ts",
+    "test:reranker": "deno test -A --node-modules-dir=auto tests/reranker.test.ts",
+    "test:permissions": "deno test -A --node-modules-dir=auto tests/permissions.test.ts",
+    "test:abstention": "deno test -A --node-modules-dir=auto tests/abstention.test.ts",
+    "typecheck": "deno check --node-modules-dir=auto lab.ts src/*.ts"
+  }
+}

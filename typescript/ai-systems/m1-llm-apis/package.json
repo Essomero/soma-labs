@@ -1,0 +1,15 @@
+{
+  "name": "m1-llm-apis",
+  "version": "0.1.0",
+  "description": "Module 1: LLM APIs — token management, structured output, provider routing",
+  "type": "module",
+  "scripts": {
+    "lab": "deno run --allow-read --allow-env lab.ts",
+    "test": "deno test --allow-read --allow-env tests/",
+    "test:lesson": "deno test --allow-read --allow-env tests/conversation.test.ts",
+    "test:conversation": "deno test --allow-read --allow-env tests/conversation.test.ts",
+    "test:router": "deno test --allow-read --allow-env tests/router.test.ts",
+    "test:structured-output": "deno test --allow-read --allow-env tests/structured-output.test.ts"
+  },
+  "keywords": ["ai-systems", "llm", "typescript", "deno"]
+}

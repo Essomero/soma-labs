@@ -1,0 +1,196 @@
+name: Evaluation Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: m5-evals-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run unit tests
+        run: uv run pytest tests/ -v --tb=short --strict-markers
+
+  eval-run:
+    name: Run evals
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: m5-evals-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run evals against sample golden set
+        run: |
+          uv run python -c "
+          from src.evaluator import EvalRunner
+          from src.golden_set import SAMPLE_GOLDEN_SET
+          from src.tracer import Tracer
+
+          # In-process stub retriever that returns exact golden docs
+          doc_map = {tc.query: list(tc.expected_doc_ids) for tc in SAMPLE_GOLDEN_SET}
+          answer_map = {tc.query: tc.expected_answer for tc in SAMPLE_GOLDEN_SET
+                        if tc.expected_answer is not None}
+
+          def stub_retrieve(query, *, top_k=10):
+              return doc_map.get(query, [])[:top_k]
+
+          def stub_generate(prompt):
+              return answer_map.get(prompt, '')
+
+          runner = EvalRunner()
+          result = runner.evaluate(
+              SAMPLE_GOLDEN_SET,
+              retrieve=stub_retrieve,
+              generate=stub_generate,
+          )
+          print(result.summary())
+          result.save('eval-results.json')
+
+          # Trace the first case
+          tracer = Tracer()
+          tc = SAMPLE_GOLDEN_SET[0]
+          with tracer.span('eval_pipeline') as root:
+              with tracer.span('retrieve', parent=root) as span:
+                  span.set_input(query=tc.query)
+                  docs = stub_retrieve(tc.query)
+                  span.set_output(docs=docs, count=len(docs))
+              with tracer.span('generate', parent=root) as span:
+                  span.set_input(prompt=tc.query)
+                  output = stub_generate(tc.query)
+                  span.set_output(answer=output, length=len(output))
+              with tracer.span('score', parent=root) as span:
+                  span.set_input(
+                      expected_docs=tc.expected_doc_ids,
+                      expected_answer=tc.expected_answer,
+                  )
+                  span.set_output(scores=result.per_case[0].retrieval_scores)
+
+          tracer.dump('trace.jsonl')
+          print('\\nTrace written to trace.jsonl')
+          "
+
+      - name: Check for regressions
+        run: |
+          uv run python -c "
+          from src.evaluator import EvalResult
+          from src.regression_check import RegressionChecker
+
+          result = EvalResult.load('eval-results.json')
+
+          # First run: save as baseline for future comparisons
+          import os
+          baseline_path = 'baseline.json'
+          if os.path.exists(baseline_path):
+              baseline = EvalResult.load(baseline_path)
+              checker = RegressionChecker(tolerance=0.05)
+              report = checker.check(baseline, result)
+              print(report.summary())
+              if report.has_regressions:
+                  print('REGRESSION DETECTED')
+                  exit(1)
+              else:
+                  print('No regressions detected.')
+          else:
+              result.save(baseline_path)
+              print(f'Saved baseline to {baseline_path}')
+          "
+
+      - name: Upload evaluation artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            m5-evals-ci/eval-results.json
+            m5-evals-ci/trace.jsonl
+            m5-evals-ci/baseline.json
+          retention-days: 30
+
+  regression-check:
+    name: Regression check (scheduled)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: m5-evals-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run evals and compare against stored baseline
+        run: |
+          uv run python -c "
+          from src.evaluator import EvalRunner, EvalResult
+          from src.golden_set import SAMPLE_GOLDEN_SET
+          from src.regression_check import RegressionChecker
+
+          doc_map = {tc.query: list(tc.expected_doc_ids) for tc in SAMPLE_GOLDEN_SET}
+          answer_map = {tc.query: tc.expected_answer for tc in SAMPLE_GOLDEN_SET
+                        if tc.expected_answer is not None}
+
+          def stub_retrieve(query, *, top_k=10):
+              return doc_map.get(query, [])[:top_k]
+
+          def stub_generate(prompt):
+              return answer_map.get(prompt, '')
+
+          runner = EvalRunner()
+          current = runner.evaluate(
+              SAMPLE_GOLDEN_SET,
+              retrieve=stub_retrieve,
+              generate=stub_generate,
+          )
+
+          import os
+          baseline_path = 'baseline.json'
+          if not os.path.exists(baseline_path):
+              print('No baseline found — saving current results as baseline.')
+              current.save(baseline_path)
+          else:
+              baseline = EvalResult.load(baseline_path)
+              checker = RegressionChecker(tolerance=0.05)
+              try:
+                  checker.check_and_exit(baseline, current)
+                  print('✓ No regressions detected.')
+              except Exception as e:
+                  print(f'✗ {e}')
+                  exit(1)
+          "

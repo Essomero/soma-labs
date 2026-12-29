@@ -1,0 +1,21 @@
+[project]
+name = "m2-rag-pipeline"
+version = "0.1.0"
+description = "Lab: Build a RAG pipeline with hybrid search, reranking, and permission-aware retrieval."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+full = [
+    "sentence-transformers>=2.2",
+    "bm25s>=0.1",
+]
+test = [
+    "pytest>=7.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
