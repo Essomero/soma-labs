@@ -1,0 +1,31 @@
+{
+  "name": "ai-systems-m5-evals-ci",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lab": "deno run -A lab.ts",
+    "tour": "deno run -A lab.ts --tour",
+    "lab:step": "deno run -A lab.ts --step",
+    "lab:probe-1": "deno run -A lab.ts probe 1",
+    "lab:probe-2": "deno run -A lab.ts probe 2",
+    "lab:probe-3": "deno run -A lab.ts probe 3",
+    "lab:probe-4": "deno run -A lab.ts probe 4",
+    "lab:probe-5": "deno run -A lab.ts probe 5",
+    "lab:probe-6": "deno run -A lab.ts probe 6",
+    "lab:metrics": "deno run -A lab.ts --topic=metrics",
+    "lab:judge": "deno run -A lab.ts --topic=judge",
+    "lab:regression": "deno run -A lab.ts --topic=regression",
+    "lab:tracer": "deno run -A lab.ts --topic=tracer",
+    "typecheck": "deno check --node-modules-dir=auto lab.ts src/*.ts",
+    "test": "deno test -A --node-modules-dir=auto tests/test.ts",
+    "test:p1": "deno test -A --node-modules-dir=auto tests/test.ts --filter=recallAtK",
+    "test:p2": "deno test -A --node-modules-dir=auto tests/test.ts --filter=precisionAtK",
+    "test:p3": "deno test -A --node-modules-dir=auto tests/test.ts --filter='MRR|NDCG'",
+    "test:p4": "deno test -A --node-modules-dir=auto tests/test.ts --filter='faithfulness|completeness'",
+    "test:judge": "deno test -A --node-modules-dir=auto tests/test.ts --filter=Judge",
+    "test:regression": "deno test -A --node-modules-dir=auto tests/test.ts --filter=Regression",
+    "test:tracer": "deno test -A --node-modules-dir=auto tests/test.ts --filter=Tracer",
+    "test:lesson": "deno test -A --node-modules-dir=auto tests/test.ts --filter='metrics|Judge|Regression|Tracer'"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "ai-systems-m3-bounded-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lab": "deno run -A lab.ts",
+    "test": "deno test -A tests/*.test.ts",
+    "test:lesson": "deno test -A tests/test.ts --filter='/Lesson/'",
+    "test:agent": "deno test -A tests/test.ts --filter='/BoundedAgent|AgentLoop|agent loop|phase/'",
+    "test:executor": "deno test -A tests/test.ts --filter='/ToolExecutor|Executor|validate|propose|execute/'",
+    "test:approval": "deno test -A tests/test.ts --filter='/Approval|PolicyGate|ConsoleApproval|human-in-loop/'",
+    "test:errors": "deno test -A tests/test.ts --filter='/ToolError|ErrorRecovery|recovery|retry/'",
+    "typecheck": "deno check --node-modules-dir=auto lab.ts src/*.ts tests/*.ts"
+  }
+}

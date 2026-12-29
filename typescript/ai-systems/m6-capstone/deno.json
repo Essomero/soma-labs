@@ -1,0 +1,13 @@
+{
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "lab": "deno run --allow-read --allow-write --allow-env lab.ts",
+    "test": "deno test --allow-read --allow-write --allow-env tests/test.ts",
+    "test:lesson": "deno test --allow-read --allow-write --allow-env --filter '/lesson/' tests/test.ts",
+    "test:p1": "deno test --allow-read --allow-write --allow-env --filter '/p1/' tests/test.ts",
+    "test:p2": "deno test --allow-read --allow-write --allow-env --filter '/p2/' tests/test.ts",
+    "test:p3": "deno test --allow-read --allow-write --allow-env --filter '/p3/' tests/test.ts",
+    "test:p4": "deno test --allow-read --allow-write --allow-env --filter '/p4/' tests/test.ts",
+    "test:p5": "deno test --allow-read --allow-write --allow-env --filter '/p5/' tests/test.ts"
+  }
+}
