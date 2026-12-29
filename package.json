@@ -8,6 +8,8 @@
     "doctor": "node scripts/doctor.mjs",
     "test:typescript": "node run-all-typescript.mjs",
     "test:fullstack": "node run-all-fullstack.mjs",
+    "test:ai-systems": "node run-all-ai-systems.mjs",
+    "test:ai-systems-ts": "node run-all-typescript-ai-systems.mjs",
     "test": "node run-all.mjs"
   }
 }
