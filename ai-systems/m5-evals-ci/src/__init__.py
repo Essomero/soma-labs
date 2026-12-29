@@ -1,0 +1,1 @@
+"""m5-evals-ci: evaluation suite and CI for AI systems."""
